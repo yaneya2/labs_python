@@ -25,7 +25,12 @@ class RBTreeNode:
         if left_black_height != right_black_height:
             raise ValueError("Чёрная высота путей различается")
         return left_black_height + (self.color == Color.BLACK)
-    
+
+    def height(self):
+        left_height = self.left.height() if self.left else 0
+        right_height = self.right.height() if self.right else 0
+        return 1 + max(left_height, right_height)
+
     def is_correctly_colored(self):
         seen = set()
 
@@ -96,7 +101,7 @@ class RBTreeNode:
 
         new_root.right = self
         self.parent = new_root
-    
+
     def fix_violation(self):
         RBTreeNode.steps += 1
         if self.parent is None:
@@ -160,7 +165,7 @@ class RBTreeNode:
                 self.right = new_node
                 new_node.fix_violation()
         return True
-        
+
     def find(self, data):
         RBTreeNode.steps += 1
         if self.data == data:
@@ -183,7 +188,7 @@ class RBTreeNode:
 
         if self.right:
             self.right.print_tree()
-    
+
     def get_minimum(self):
         current = self
         RBTreeNode.steps += 1
@@ -206,7 +211,7 @@ class RBTree:
             while self.root.parent:
                 self.root = self.root.parent
             return inserted
-            
+
 
     def find(self, data):
         if self.root:
@@ -310,7 +315,7 @@ class RBTree:
             self.root = self.root.parent
         if self.root is not None:
             self.root.color = Color.BLACK
-                    
+
 
 
     def print_tree(self):
@@ -334,13 +339,13 @@ def measure_tree_ops(tree, search_keys, insert_keys, delete_keys):
     return results
 
 
-def task8_1(sizes=None, ops=50, seed=1):
+def task8_1(sizes=None, ops=500, seed=1):
     if sizes is None:
         sizes = (100000, 200000, 400000, 800000, 160000)
     rng = random.Random(seed)
     names = ("поиск", "вставка", "удаление")
 
-    print(f"Задание 8.1: красно-чёрное дерево, {ops} операций каждого вида, мкс/шаги/C (C = шаги/log₂N)")
+    print(f"Задание 8.1: красно-чёрное дерево, мкс/шаги/C (C = шаги/log₂N)")
     print(f"{'N':>7} | {'данные':>14} | " + " | ".join(f"{name:>24}" for name in names))
 
     for n in sizes:
@@ -394,16 +399,16 @@ def measure_bst_ops(tree, search_keys, insert_keys, delete_keys):
     return results
 
 
-def task8_2(sizes=None, ops=50, trials=5, seed=2):
+def task8_2(sizes=None, ops=500, trials=1, seed=2):
     if sizes is None:
-        sizes = (10000, 20000, 40000, 80000, 160000, 320000, 640000, 1280000)
+        sizes = (10000, 20000, 40000, 80000, 160000, 320000)
     if ops <= 0 or trials <= 0:
         raise ValueError("ops и trials должны быть положительными")
 
     rng = random.Random(seed)
     names = ("поиск", "вставка", "удаление")
     print(f"Задание 8.2: случайные данные, {trials} серии по {ops} операций")
-    print("В каждой ячейке: BST мкс / КЧД мкс / КЧД÷BST")
+    print("В каждой ячейке: BST мкс / КЧД мкс / КЧД/BST")
     print(f"{'N':>7} | " + " | ".join(f"{name:>25}" for name in names))
 
     for n in sizes:
@@ -464,7 +469,7 @@ def balance_metrics(root):
     return maximum, difference_sum / count if count else 0.0, count
 
 
-def task8_3(sizes=None, trials=3, seed=3):
+def task8_3(sizes=None, trials=1, seed=3):
     if sizes is None:
         sizes = (1000, 2000, 4000, 8000, 16000, 32000, 64000, 100000)
     if trials <= 0:
@@ -498,7 +503,34 @@ def task8_3(sizes=None, trials=3, seed=3):
 
         print(f"{n:>7} | " + " | ".join(f"{value / trials:>10.2f}" for value in totals))
 
+def counts_heights(node, l):
+    if node is None:
+        l[0] = l.get(0, 0) + 1
+        return 0
+
+    l_height = node.left.height() if node.left else 0
+    r_height = node.right.height() if node.right else 0
+
+
+
+    l[abs(l_height - r_height)] = l.get(abs(l_height - r_height), 0) + 1
+    counts_heights(node.left, l)
+    counts_heights(node.right, l)
+
+def task8_4():
+    rng = random.Random(42)
+    values = rng.sample(range(32000), 16000)
+
+    rb_tree = RBTree()
+
+    for i in values:
+        rb_tree.add(i)
+    l = {}
+
+    counts_heights(rb_tree.root, l)
+
+    print(f"Задание 8.4: распределение чёрной высоты поддеревьев КЧД")
+    print(l)
 
 if __name__ == "__main__":
-    print()
-    task8_3()
+    task8_4()

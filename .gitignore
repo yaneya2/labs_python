@@ -1,0 +1,8 @@
+# Python virtual environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local editor settings and indexes
+.vscode/
